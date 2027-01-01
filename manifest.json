@@ -4,13 +4,18 @@
   "description": "وِرد — قرآن وأذكار وسبحة ومواقيت الصلاة",
   "lang": "ar",
   "dir": "rtl",
-  "start_url": "./ward.html",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#07100c",
   "theme_color": "#07100c",
   "icons": [
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
   ]
 }

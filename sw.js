@@ -1,5 +1,5 @@
-const CACHE = 'ward-v1';
-const ASSETS = ['./ward.html','./manifest.json','./icon-512.png'];
+const CACHE = 'ward-v2';
+const ASSETS = ['./','./manifest.json','./icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(
@@ -26,7 +26,7 @@ self.addEventListener('fetch', e => {
         const copy = resp.clone();
         caches.open(CACHE).then(c => c.put(e.request, copy)).catch(() => {});
         return resp;
-      }).catch(() => caches.match('./ward.html'));
+      }).catch(() => caches.match('./'));
     })
   );
 });
