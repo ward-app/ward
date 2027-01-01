@@ -1147,27 +1147,55 @@ const ADHKAR = [{"c":"أذكار الصباح والمساء","items":[{"t":"أ�
     box.appendChild(c2);
   }
 
-  // ================= ayah of the day =================
-  var DAILY = [[2,286],[2,152],[3,139],[3,173],[3,200],[6,17],[9,51],[10,62],[11,88],[12,87],
-               [13,28],[14,7],[16,97],[20,114],[25,74],[29,69],[33,3],[39,53],[40,60],[41,30],
-               [48,4],[57,4],[64,11],[65,2],[65,3],[93,3],[94,5],[94,6],[95,4],[103,3]];
+  // ================= ayah: in order through the whole Quran, one per open =================
+  var AYAH_KEY = 'wardAyahSeq';
+  var ayahSeqPick = null;
+
+  function ayahTotal(){
+    var t = 0;
+    for (var i = 0; i < QURAN.length; i++) t += (QURAN[i].a || []).length;
+    return t;
+  }
+
+  function ayahNext(){
+    var total = ayahTotal();
+    if (!total) return null;
+    var idx = 0;
+    try {
+      var raw = localStorage.getItem(AYAH_KEY);
+      if (raw !== null && raw !== '') { idx = parseInt(raw, 10); if (isNaN(idx)) idx = 0; }
+    } catch (e) {}
+    idx = ((idx % total) + total) % total;
+    var abs = idx, s = 0;
+    while (s < QURAN.length && abs >= (QURAN[s].a || []).length) { abs -= QURAN[s].a.length; s++; }
+    if (s >= QURAN.length) { s = 0; abs = 0; }
+    try { localStorage.setItem(AYAH_KEY, String((idx + 1) % total)); } catch (e) {}
+    return { s: s, a: abs, n: idx + 1, total: total, shownAt: Date.now() };
+  }
+
   function renderAyahDay(){
     var box = document.getElementById('ayahToday');
     if (!box) return;
-    var d = new Date();
-    var doy = Math.floor((d - new Date(d.getFullYear(),0,0)) / 86400000);
-    var pick = DAILY[doy % DAILY.length];
-    var q = QURAN[pick[0]-1];
+    if (!ayahSeqPick) ayahSeqPick = ayahNext();
+    if (!ayahSeqPick) return;
+    var q = QURAN[ayahSeqPick.s];
     if (!q) return;
     box.textContent = '';
-    var lb = document.createElement('div'); lb.className = 'lb'; lb.textContent = 'آية النهاردة';
-    var tx = document.createElement('div'); tx.className = 'tx'; tx.textContent = q.a[pick[1]-1];
+    var lb = document.createElement('div'); lb.className = 'lb'; lb.textContent = 'آية';
+    var tx = document.createElement('div'); tx.className = 'tx'; tx.textContent = q.a[ayahSeqPick.a];
     var rf = document.createElement('div'); rf.className = 'rf';
-    rf.textContent = q.n.replace('سُورَةُ ','').replace('سُورَةِ ','') + ' · آية ' + pick[1];
+    rf.textContent = q.n.replace('سُورَةُ ','').replace('سُورَةِ ','') + ' \u00b7 \u0622\u064a\u0629 ' + (ayahSeqPick.a + 1);
     box.appendChild(lb); box.appendChild(tx); box.appendChild(rf);
-    box.addEventListener('click', function(){ openSurah(pick[0]-1, pick[1]-1); });
+    box.onclick = function(){ openSurah(ayahSeqPick.s, ayahSeqPick.a); };
     box.style.cursor = 'pointer';
   }
+
+  document.addEventListener('visibilitychange', function(){
+    if (document.hidden) return;
+    if (!ayahSeqPick || (Date.now() - (ayahSeqPick.shownAt || 0)) < 3000) return;
+    ayahSeqPick = ayahNext();
+    renderAyahDay();
+  });
 
   // ================= 40-day plan =================
   var PLAN = [
