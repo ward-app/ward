@@ -12,6 +12,19 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="وِرد">
 <meta name="theme-color" content="#07100c">
+<meta name="description" content="وِرد — القرآن الكريم بالتفسير الميسر، أذكار الصباح والمساء، سبحة، مواقيت الصلاة، وختمة. شغال من غير نت ومن غير إعلانات.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="وِرد">
+<meta property="og:title" content="وِرد — قرآن وأذكار وسبحة">
+<meta property="og:description" content="القرآن الكريم بالتفسير، الأذكار، السبحة، ومواقيت الصلاة. شغال من غير نت ومن غير إعلانات.">
+<meta property="og:url" content="https://ward-app.github.io/ward/">
+<meta property="og:image" content="https://ward-app.github.io/ward/icon-512.png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="وِرد — قرآن وأذكار وسبحة">
+<meta name="twitter:description" content="القرآن الكريم بالتفسير، الأذكار، السبحة، ومواقيت الصلاة. شغال من غير نت ومن غير إعلانات.">
+<meta name="twitter:image" content="https://ward-app.github.io/ward/icon-512.png">
 <title>وِرد</title>
 <style>
   :root{
@@ -383,8 +396,16 @@
   </section>
 
   <section id="tab-tasbih" class="tab">
-    <div class="tasbih">
-      <div class="presets" id="presets"></div>
+    <div id="tasbihList">
+      <div class="kicker" style="margin:2px 0 10px">اختار الذكر اللي تحب تعدّه</div>
+      <div id="presetList" class="list"></div>
+    </div>
+    <div id="tasbihCount" class="hidden">
+      <div class="rhead">
+        <button class="back" id="tback">رجوع</button>
+        <div><h2 id="tname"></h2><small id="tmeta"></small></div>
+      </div>
+      <div class="tasbih">
       <div class="dial">
         <svg width="250" height="250" viewBox="0 0 250 250">
           <defs><linearGradient id="gg" x1="0" y1="0" x2="1" y2="1">
@@ -404,6 +425,7 @@
       <div class="row">
         <button id="reset">من الأول</button>
         <button id="target">غيّر العدد</button>
+      </div>
       </div>
     </div>
   </section>
@@ -1569,7 +1591,7 @@ const ADHKAR = [{"c":"أذكار الصباح والمساء","items":[{"t":"أ�
   ringEl.style.strokeDasharray = C;
   const countEl = document.getElementById('count');
   const ofEl = document.getElementById('of');
-  const presetsBox = document.getElementById('presets');
+  const presetsBox = document.getElementById('presetList');
 
   function store(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
   function read(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
@@ -1587,17 +1609,39 @@ const ADHKAR = [{"c":"أذكار الصباح والمساء","items":[{"t":"أ�
     ringEl.style.strokeDashoffset = C * (1 - Math.min(c / t, 1));
     document.getElementById('hint').textContent = c >= t && c > 0
       ? 'تمّ العدد، ربنا يتقبل ✦'
-      : PRESETS[cur].label;
+      : 'دوس على الدايرة عشان تعد';
+    var mt = document.getElementById('tmeta');
+    if (mt) mt.textContent = 'الهدف ' + t + ' مرة';
   }
   function renderPresets(){
     presetsBox.textContent = '';
     PRESETS.forEach(function(p, i){
       const b = document.createElement('button');
-      b.textContent = p.label;
-      if (i === cur) b.classList.add('on');
-      b.addEventListener('click', function(){ cur = i; renderPresets(); paint(); });
+      b.className = 'item';
+      const badge = document.createElement('span');
+      badge.className = 'num-badge';
+      badge.textContent = targetOf(i);
+      const t = document.createElement('span');
+      t.className = 't';
+      t.textContent = p.label;
+      b.appendChild(badge); b.appendChild(t);
+      b.addEventListener('click', function(){ openCount(i); });
       presetsBox.appendChild(b);
     });
+  }
+  function openCount(i){
+    cur = i;
+    document.getElementById('tasbihList').classList.add('hidden');
+    document.getElementById('tasbihCount').classList.remove('hidden');
+    document.getElementById('tname').textContent = PRESETS[i].label;
+    paint();
+    window.scrollTo(0,0);
+  }
+  function closeCount(){
+    document.getElementById('tasbihCount').classList.add('hidden');
+    document.getElementById('tasbihList').classList.remove('hidden');
+    renderPresets();
+    window.scrollTo(0,0);
   }
   document.getElementById('tap').addEventListener('click', function(){
     counts[cur] = (counts[cur] || 0) + 1;
@@ -1617,6 +1661,7 @@ const ADHKAR = [{"c":"أذكار الصباح والمساء","items":[{"t":"أ�
     store('ward-targets', JSON.stringify(targets));
     paint();
   });
+  document.getElementById('tback').addEventListener('click', closeCount);
 
   function setHH(){ document.documentElement.style.setProperty('--hh', document.querySelector('header').offsetHeight + 'px'); }
   window.addEventListener('resize', setHH);
