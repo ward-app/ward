@@ -540,8 +540,8 @@ const ADHKAR = [{"c":"أذكار الصباح والمساء","items":[{"t":"أ�
   }
   function pad2(n){ return (n < 10 ? '0' : '') + n; }
   function dayKey(){ const d = new Date(); return d.getFullYear() + '-' + (d.getMonth()+1) + '-' + d.getDate(); }
-  function firedKey(k){ try{ return localStorage.getItem('ward-fired-' + k); }catch(e){ return null; } }
-  function setFired(k){ try{ localStorage.setItem('ward-fired-' + k, dayKey()); }catch(e){} }
+  function firedKey(k){ try{ return localStorage.getItem('ward-fired2-' + k); }catch(e){ return null; } }
+  function setFired(k){ try{ localStorage.setItem('ward-fired2-' + k, dayKey()); }catch(e){} }
 
   function showBanner(label){
     remText.textContent = 'وقت ' + label;
@@ -593,8 +593,10 @@ const ADHKAR = [{"c":"أذكار الصباح والمساء","items":[{"t":"أ�
       const late = nowMin - slotMin;
       // fires at the set time, and still fires if he opens the app up to 6 hours later that day
       if (late >= 0 && late < 360 && firedKey(k) !== dayKey()){
-        setFired(k);
         showBanner(label);
+        // only mark today as done if the phone can actually show the notification,
+        // otherwise keep reminding him on each open until notifications are allowed
+        if ('Notification' in window && Notification.permission === 'granted') setFired(k);
       }
     }
   }
