@@ -1,4 +1,4 @@
-const CACHE = 'ward-v6';
+const CACHE = 'ward-v7';
 const ASSETS = ['./','./manifest.json','./icon-512.png'];
 
 self.addEventListener('install', e => {
