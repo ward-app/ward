@@ -546,8 +546,18 @@ const ADHKAR = [{"c":"أذكار الصباح والمساء","items":[{"t":"أ�
   function showBanner(label){
     remText.textContent = 'وقت ' + label;
     remBanner.classList.remove('hidden');
-    if ('Notification' in window && Notification.permission === 'granted'){
-      try{ new Notification('وِرد', {body: 'وقت ' + label, tag: 'ward'}); }catch(e){}
+    notify('وقت ' + label);
+  }
+
+  function notify(body){
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    var opts = {body: body, tag: 'ward', icon: './icon-192.png', badge: './icon-192.png', dir: 'rtl', lang: 'ar'};
+    if (navigator.serviceWorker && navigator.serviceWorker.ready){
+      navigator.serviceWorker.ready.then(function(reg){
+        try{ reg.showNotification('وِرد', opts); }catch(e){}
+      }).catch(function(){});
+    } else {
+      try{ new Notification('وِرد', opts); }catch(e){}
     }
   }
   document.getElementById('remX').addEventListener('click', function(){ remBanner.classList.add('hidden'); });
@@ -574,11 +584,15 @@ const ADHKAR = [{"c":"أذكار الصباح والمساء","items":[{"t":"أ�
   function checkReminder(){
     if (!rem.on) return;
     const d = new Date();
-    const hm = pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+    const nowMin = d.getHours() * 60 + d.getMinutes();
     const slots = [['am', rem.am, 'أذكار الصباح'], ['pm', rem.pm, 'أذكار المساء']];
     for (let i = 0; i < slots.length; i++){
       const k = slots[i][0], time = slots[i][1], label = slots[i][2];
-      if (hm === time && firedKey(k) !== dayKey()){
+      const pr = String(time).split(':');
+      const slotMin = (parseInt(pr[0], 10) || 0) * 60 + (parseInt(pr[1], 10) || 0);
+      const late = nowMin - slotMin;
+      // fires at the set time, and still fires if he opens the app up to 6 hours later that day
+      if (late >= 0 && late < 360 && firedKey(k) !== dayKey()){
         setFired(k);
         showBanner(label);
       }
